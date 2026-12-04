@@ -4,7 +4,6 @@
 
 | Mtg num | First day    | Last day     | Location                | Time zone                           | Host                           |
 | :-----: | ------------ | ------------ | ----------------------- | ----------------------------------- | ------------------------------ |
-|   117   | `2026‑11-30` | `2026‑12-03` | Remote&nbsp;&nbsp;💻        | CST (America/Regina &nbsp; 🇨🇦, UTC -6)       | _n/a_                 |
 |   118   | `2027‑02-01` | `2027‑02-04` | Remote&nbsp;&nbsp;💻        | CST (America/Rankin_Inlet &nbsp; 🇨🇦, UTC -6) | _n/a_                 |
 |   119   | `2027‑04-06` | `2027‑04-08` | Mexico&nbsp;City&nbsp;&nbsp;🌮   | CST (America/Mexico_City &nbsp; 🇲🇽, UTC -6)  | Google                |
 |   120   | `2027‑06-01` | `2027‑06-04` | Remote&nbsp;&nbsp;💻        | CDT (America/Ojinaga &nbsp; 🇲🇽, UTC -5)      | _n/a_                 |

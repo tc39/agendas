@@ -1,0 +1,65 @@
+name: 'Scheduled durations'
+
+#  Generates the "Total duration of scheduled discussions" image of every
+#  agenda, and pushes them to scheduled-durations/<branch>
+#  e.g. https://raw.githubusercontent.com/tc39/agendas/scheduled-durations/main/2026/11.svg
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '[0-9][0-9][0-9][0-9]/[0-9][0-9].md'
+      - 'scripts/scheduled-duration.mjs'
+      - '.github/workflows/scheduled-durations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scheduled-durations-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    env:
+      IMAGES_BRANCH: scheduled-durations/${{ github.ref_name }}
+      IMAGES_DIR: ${{ github.workspace }}/../scheduled-durations
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          # for Math.sumPrecise and Temporal
+          node-version: 27
+          allow-alpha: true
+
+      - name: 'Check out the images branch'
+        run: |
+          if git ls-remote --exit-code --heads origin "$IMAGES_BRANCH" > /dev/null; then
+            git fetch --depth=1 origin "$IMAGES_BRANCH"
+            git worktree add --detach "$IMAGES_DIR" FETCH_HEAD
+          else
+            git worktree add --orphan -b "$IMAGES_BRANCH" "$IMAGES_DIR"
+          fi
+
+      - name: 'Generate the images'
+        # easier to regenerate everything than to check what changed
+        # and if the script was updated
+        run: |
+          find "$IMAGES_DIR" -name '*.svg' -not -path '*/.git/*' -delete
+          node scripts/scheduled-duration.mjs "$IMAGES_DIR"
+
+      - name: 'Publish the images'
+        working-directory: ${{ env.IMAGES_DIR }}
+        run: |
+          git add --all
+          if git diff --cached --quiet; then
+            echo "The images are already up to date"
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit --quiet --message "Update scheduled durations for $GITHUB_SHA"
+          git push origin "HEAD:refs/heads/$IMAGES_BRANCH"

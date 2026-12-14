@@ -1,0 +1,63 @@
+name: 'Scheduled durations'
+
+#  Generates the "Total duration of scheduled discussions" image of every
+#  agenda, and deploys them to GitHub Pages
+#  e.g. https://tc39.es/agendas/duration-images/2026/11.svg
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '[0-9][0-9][0-9][0-9]/[0-9][0-9].md'
+      - 'scripts/scheduled-duration.mjs'
+      - '.github/workflows/scheduled-durations.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+#  a newer push cancels the running one, which is fine because every run
+#  regenerates all the images
+concurrency:
+  group: scheduled-durations
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # for Math.sumPrecise and Temporal
+          node-version: 27
+          allow-alpha: true
+          package-manager-cache: false
+
+      - name: 'Generate the images'
+        run: node scripts/scheduled-duration.mjs "$RUNNER_TEMP/pages/duration-images"
+
+      - name: 'Upload the images'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/pages
+
+  deploy:
+    needs: generate
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 'Deploy the images'
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -13,6 +13,13 @@
 
 <!-- AGENDA_LIST:START (TC39) -->
 <details open>
+<summary>2027</summary>
+
+- [February](./2027/02.md)
+
+</details>
+
+<details>
 <summary>2026</summary>
 
 - [November](./2026/11.md)
